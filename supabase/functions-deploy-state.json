@@ -1,0 +1,37 @@
+{
+  "projectId": "68184822",
+  "functions": {
+    "chat-send": {
+      "hasChanged": false,
+      "hash": "b879457c2f08789bbd0480ba234cbd976c7d2b2e2900d94bf93760d24c559886"
+    },
+    "contact-submit": {
+      "hasChanged": false,
+      "hash": "ecccaa8dbe75a3aa5fe7d05a5f51934e7c75c4f9dc22507bed3e61a2df3c5b8b"
+    },
+    "level-system": {
+      "hasChanged": false,
+      "hash": "606a50f2422d4249a059f48cef3ed9ca210b51a34e31b66c2c4bfc4db1629728"
+    },
+    "music-queue": {
+      "hasChanged": false,
+      "hash": "5d122e607feaf937098842dc1138f2f1bebc890bc062ca5245035e7210638e50"
+    },
+    "music-upload": {
+      "hasChanged": false,
+      "hash": "fd438000acb658a40a984a41ae97122589c608aa95627aa595d25d4802191d68"
+    },
+    "skip-queue": {
+      "hasChanged": false,
+      "hash": "f64136545b73377a18b3a95bd83cbd33eeda432cbc40ed16d14b96aaf7cc99b4"
+    },
+    "song-vote": {
+      "hasChanged": false,
+      "hash": "176c9ed8dc4a1003c98da86873c7b00275bb05d2de4c34b45d080bf3943f3354"
+    },
+    "track-links-admin": {
+      "hasChanged": false,
+      "hash": "d180011c77fa879b9c3e4f3f2507e268ec54feaa1c14113644c0985a174783ee"
+    }
+  }
+}

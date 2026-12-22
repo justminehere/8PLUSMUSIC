@@ -8,6 +8,7 @@ const corsHeaders = {
 
 const MAX_LEVEL = 20;
 const COMPLETION_BONUS_PER_LEVEL = 50;
+// Deployed: level-system v2 with points, height and gated completions.
 
 interface CompletionRow {
   level: number;
