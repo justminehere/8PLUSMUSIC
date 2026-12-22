@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Music, Zap, ChevronUp, Crown, Loader2, CheckCircle, Trophy } from 'lucide-react';
+import { Music, Zap, ChevronUp, Crown, Loader2, CheckCircle, Trophy, Gamepad2 } from 'lucide-react';
 import { fetchEdgeJson, isSupabaseConfigured } from '../lib/fetchEdge';
 import { supabase } from '../lib/supabase';
 import ArcadeBackButton from './ArcadeBackButton';
@@ -606,6 +606,15 @@ export default function MusicPlayer() {
         >
           <Trophy size={20} className="text-black" />
           <span className="font-bold text-black text-sm tracking-wide">View the 8Plus Music Charts</span>
+        </a>
+
+        {/* Levels link — points earned from listening are spent here */}
+        <a
+          href="/levels"
+          className="flex items-center justify-center gap-3 w-full py-4 rounded-2xl mb-8 border border-pink-500/40 bg-pink-500/10 transition-all hover:bg-pink-500/20"
+        >
+          <Gamepad2 size={20} className="text-pink-400" />
+          <span className="font-bold text-pink-300 text-sm tracking-wide">Your Levels — earn points by listening</span>
         </a>
       </div>
     </div>

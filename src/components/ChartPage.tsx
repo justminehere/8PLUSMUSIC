@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Trophy, Play, Heart, Zap, Crown, X, Loader2, Lock, CheckCircle2 } from 'lucide-react';
 import { fetchEdgeJson, isSupabaseConfigured } from '../lib/fetchEdge';
+import { getOrCreateVoterId } from '../lib/voterId';
 import { EmbeddedPlayer } from './EmbeddedPlayer';
 import ArcadeBackButton from './ArcadeBackButton';
 
@@ -29,16 +30,6 @@ const BOOST_TIERS = [
   { id: 'boost_2', label: 'Boost', price: 2, points: 50, accent: '#ec4899', icon: Zap },
   { id: 'boost_5', label: 'Mega Boost', price: 5, points: 100, accent: '#f472b6', icon: Crown },
 ];
-
-function getOrCreateVoterId(): string {
-  const KEY = '8pm_voter_id';
-  let id = localStorage.getItem(KEY);
-  if (!id) {
-    id = 'voter_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem(KEY, id);
-  }
-  return id;
-}
 
 export default function ChartPage() {
   const [chart, setChart] = useState<ChartEntry[]>([]);

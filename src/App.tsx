@@ -14,6 +14,7 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import MusicUpload from './components/MusicUpload';
 import MusicPlayer from './components/MusicPlayer';
 import ChartPage from './components/ChartPage';
+import LevelsPage from './components/LevelsPage';
 import FanPage from './components/FanPage';
 import ArcadeNav from './components/ArcadeNav';
 import ArcadeAtmosphere from './components/ArcadeAtmosphere';
@@ -44,6 +45,11 @@ function isPlayerRoute() {
 function isChartRoute() {
   const p = window.location.pathname.toLowerCase();
   return p === '/chart' || p === '/charts';
+}
+
+function isLevelsRoute() {
+  const p = window.location.pathname.toLowerCase();
+  return p === '/levels' || p === '/level';
 }
 
 function isFanRoute() {
@@ -119,6 +125,10 @@ function AppContent() {
 
   if (isChartRoute()) {
     return <ChartPage />;
+  }
+
+  if (isLevelsRoute()) {
+    return <LevelsPage />;
   }
 
   if (isFanRoute()) {

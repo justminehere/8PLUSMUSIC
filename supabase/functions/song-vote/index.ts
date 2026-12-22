@@ -217,6 +217,21 @@ Deno.serve(async (req: Request) => {
 
       if (action === "listen_complete") {
         const { data: session } = await supabase.from("chart_listen_sessions").select("id, started_at, required_seconds, completed_at").eq("upload_id", upload_id).eq("voter_id", voter_id).maybeSingle();
+        // Level points: 10 per full song-minute actually listened
+        if (session) {
+          const listenedSeconds = Math.min(
+            Math.max(0, (Date.now() - new Date(session.started_at).getTime()) / 1000),
+            session.required_seconds
+          );
+          const earnedPoints = Math.floor(listenedSeconds / 60) * 10;
+          if (earnedPoints > 0) {
+            await supabase.rpc("add_level_points", {
+              p_voter_id: voter_id,
+              p_points: earnedPoints,
+              p_seconds: Math.floor(listenedSeconds),
+            });
+          }
+        }
         if (!session) {
           return new Response(JSON.stringify({ error: "Listening session not found" }), {
             status: 403,
