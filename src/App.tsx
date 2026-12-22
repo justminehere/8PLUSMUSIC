@@ -18,6 +18,9 @@ import FanPage from './components/FanPage';
 import ArcadeNav from './components/ArcadeNav';
 import ArcadeAtmosphere from './components/ArcadeAtmosphere';
 import ArcadeBackButton from './components/ArcadeBackButton';
+import AccountPage from './components/AccountPage';
+import { ProfilesDirectory, PublicProfile } from './components/ProfilesPage';
+import { AuthProvider } from './lib/AuthContext';
 
 function isAdminRoute() {
   return (
@@ -53,12 +56,22 @@ function isProfilesRoute() {
   return p === '/profiles';
 }
 
+function isPublicProfileRoute() {
+  const parts = window.location.pathname.split('/').filter(Boolean);
+  return parts.length === 2 && parts[0].toLowerCase() === 'profiles';
+}
+
+function isAccountRoute() {
+  const p = window.location.pathname.toLowerCase();
+  return p === '/account' || p === '/login' || p === '/signup' || p === '/forgot-password' || p === '/reset-password';
+}
+
 function isLiveCreationsRoute() {
   const p = window.location.pathname.toLowerCase();
   return p === '/live-creations';
 }
 
-export default function App() {
+function AppContent() {
   const [policyOpen, setPolicyOpen] = useState(false);
 
   const handleNavigate = useCallback((target: string, external?: boolean) => {
@@ -112,8 +125,19 @@ export default function App() {
     return <FanPage />;
   }
 
+  if (isAccountRoute()) {
+    const path = window.location.pathname.toLowerCase();
+    const authMode = path === '/signup' ? 'signup' : path === '/forgot-password' ? 'forgot' : path === '/reset-password' ? 'reset' : 'login';
+    return <AccountPage authMode={authMode} />;
+  }
+
+  if (isPublicProfileRoute()) {
+    const username = window.location.pathname.split('/').filter(Boolean)[1];
+    return <PublicProfile username={username} />;
+  }
+
   if (isProfilesRoute()) {
-    return <ComingSoonPage title="8+ PROFILES" />;
+    return <ProfilesDirectory />;
   }
 
   if (isLiveCreationsRoute()) {
@@ -184,6 +208,10 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+export default function App() {
+  return <AuthProvider><AppContent /></AuthProvider>;
 }
 
 function ComingSoonPage({ title }: { title: string }) {

@@ -68,7 +68,7 @@ export default function EntryPage({ onNavigate, onClose }: { onNavigate: (target
       delay: Math.random() * 6,
       color: Math.random() < 0.5 ? '#ec4899' : '#2dd4bf',
     })),
-  );
+  []);
 
   const atmosphereVisible = phase !== 'black';
   const bunnyVisible = phase === 'bunny' || phase === 'title' || phase === 'menu' || phase === 'done';

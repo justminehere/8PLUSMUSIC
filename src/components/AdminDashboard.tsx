@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { EPS } from '../lib/tracks';
 import { edgeFunctionUrl } from '../lib/fetchEdge';
-import { Mail, MessageCircle, LogOut, RefreshCw, X, Link2, Check, Trash2, Music, ArrowUp, ArrowDown, ChevronsUp, Play, Square, ExternalLink, Volume2, Pencil } from 'lucide-react';
+import { Mail, MessageCircle, LogOut, RefreshCw, X, Link2, Check, Trash2, Music, ArrowUp, ArrowDown, ChevronsUp, Play, Square, Volume2, Pencil } from 'lucide-react';
 import ArcadeBackButton from './ArcadeBackButton';
 import { EmbeddedPlayer } from './EmbeddedPlayer';
 
@@ -210,7 +210,7 @@ function TrackLinksManager({ trackLinks, trackTitles, onRefresh }: { trackLinks:
     const newTitle = (titleDrafts[titleKey] ?? '').trim();
     if (!newTitle || newTitle === originalTitle) return;
     setRenaming(p => ({ ...p, [titleKey]: true }));
-    await trackLinksApi({ action: 'rename', ep, track_index: index, track_title: originalTitle, new_title: newTitle });
+    await trackLinksApi({ action: 'rename', ep, track_index: String(index), track_title: originalTitle, new_title: newTitle });
     setRenaming(p => ({ ...p, [titleKey]: false }));
     setRenamed(p => ({ ...p, [titleKey]: true }));
     setTimeout(() => setRenamed(p => ({ ...p, [titleKey]: false })), 2000);

@@ -50,8 +50,12 @@ export default function ChartPage() {
   const [boosting, setBoosting] = useState<string | null>(null);
   const [boostMsg, setBoostMsg] = useState<string | null>(null);
   const [stripeMsg, setStripeMsg] = useState(false);
+  const [listenDeadline, setListenDeadline] = useState<number | null>(null);
+  const [listenError, setListenError] = useState('');
+  const [listenNow, setListenNow] = useState(Date.now());
 
   const voterIdRef = useRef(getOrCreateVoterId());
+  const listenStartRef = useRef<string | null>(null);
 
   const fetchChart = useCallback(async (p: Period) => {
     if (!isSupabaseConfigured()) {
@@ -79,18 +83,58 @@ export default function ChartPage() {
 
   const playingEntry = chart.find((e) => e.id === playingId);
   const hasListened = playingEntry ? listenedSongs.has(playingEntry.id) : false;
+  const secondsRemaining = listenDeadline ? Math.max(0, Math.ceil((listenDeadline - listenNow) / 1000)) : null;
+
+  useEffect(() => {
+    if (!playingId || !listenDeadline) return;
+    const timer = window.setInterval(() => setListenNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [listenDeadline, playingId]);
 
   const handlePlay = (entry: ChartEntry) => {
     if (playingId === entry.id) {
       setPlayingId(null);
+      listenStartRef.current = null;
+      setListenDeadline(null);
+      setListenError('');
     } else {
       setPlayingId(entry.id);
+      listenStartRef.current = null;
+      setListenDeadline(null);
+      setListenError('');
     }
   };
 
-  const handleSongComplete = useCallback(() => {
-    if (playingId) {
-      setListenedSongs((prev) => new Set(prev).add(playingId));
+  const handleListenStart = useCallback(async (duration: number) => {
+    if (!playingId || listenStartRef.current === playingId || !Number.isFinite(duration) || duration <= 0) return;
+    listenStartRef.current = playingId;
+    setListenError('');
+    const requiredSeconds = Math.ceil(duration);
+    try {
+      const data = await fetchEdgeJson<{ eligible_at: string }>('song-vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upload_id: playingId, voter_id: voterIdRef.current, action: 'listen_start', duration_seconds: requiredSeconds }),
+      });
+      setListenDeadline(new Date(data.eligible_at).getTime());
+      setListenNow(Date.now());
+    } catch {
+      listenStartRef.current = null;
+      setListenError('The listening timer could not start. Please replay the song.');
+    }
+  }, [playingId]);
+
+  const handleSongComplete = useCallback(async () => {
+    if (!playingId) return;
+    try {
+      const data = await fetchEdgeJson<{ completed: boolean }>('song-vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upload_id: playingId, voter_id: voterIdRef.current, action: 'listen_complete' }),
+      });
+      if (data.completed) setListenedSongs((prev) => new Set(prev).add(playingId));
+    } catch {
+      setListenError('Keep the song open until the listening timer finishes before voting.');
     }
   }, [playingId]);
 
@@ -205,6 +249,7 @@ export default function ChartPage() {
               url={playingEntry.song_url}
               autoplay={true}
               onComplete={handleSongComplete}
+              onDuration={handleListenStart}
             />
 
             {/* Listening status */}
@@ -215,9 +260,9 @@ export default function ChartPage() {
                   <span>Song finished — voting is now unlocked!</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 text-zinc-500 text-sm">
-                  <Lock size={14} />
-                  <span>Listen to the entire song to unlock voting</span>
+                <div className="flex flex-col items-center gap-2 text-zinc-500 text-sm">
+                  <div className="flex items-center gap-2"><Lock size={14} /><span>{secondsRemaining === null ? 'Starting the listening timer...' : `Voting unlocks in ${secondsRemaining}s`}</span></div>
+                  {listenError && <span className="text-xs text-amber-300">{listenError}</span>}
                 </div>
               )}
             </div>

@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { playBlip, playArcadeCoin, playAtariStart, startAmbient, stopAmbient } from '../lib/arcadeSound';
+import { useAuth } from '../lib/AuthContext';
+import { LogIn, UserRound } from 'lucide-react';
 
 interface NavItem {
   label: string;
@@ -47,6 +49,7 @@ export interface ArcadeNavProps {
 }
 
 export default function ArcadeNav({ onNavigate }: ArcadeNavProps) {
+  const { user } = useAuth();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -248,7 +251,7 @@ export default function ArcadeNav({ onNavigate }: ArcadeNavProps) {
                   backdropFilter: 'blur(8px)',
                 }}
               >
-                {SECONDARY_ITEMS.map((item, i) => {
+                {SECONDARY_ITEMS.map(item => {
                   const gIdx = getGlobalIdx(item);
                   return (
                     <button
@@ -279,6 +282,17 @@ export default function ArcadeNav({ onNavigate }: ArcadeNavProps) {
           >
             SOUND: {soundOn ? 'ON' : 'OFF'}
           </button>
+
+          {/* Account / Login */}
+          <a
+            href={user ? '/account' : '/login'}
+            className="arcade-nav-item arcade-nav-drop flex items-center gap-1.5"
+            style={{ animationDelay: `${(activePrimary.length + 2) * 80}ms`, color: user ? '#2dd4bf' : 'rgba(255,255,255,0.55)' }}
+            aria-label={user ? 'Your account' : 'Sign in'}
+          >
+            {user ? <UserRound size={14} /> : <LogIn size={14} />}
+            <span>{user ? 'ACCOUNT' : 'LOGIN'}</span>
+          </a>
         </div>
 
         {/* Mobile nav bar */}
@@ -345,6 +359,17 @@ export default function ArcadeNav({ onNavigate }: ArcadeNavProps) {
             >
               <span>SOUND: {soundOn ? 'ON' : 'OFF'}</span>
             </button>
+
+            {/* Account / Login in mobile menu */}
+            <a
+              href={user ? '/account' : '/login'}
+              className="arcade-nav-item-mobile arcade-mobile-drop flex items-center gap-2"
+              style={{ animationDelay: `${(ALL_ACTIVE_ITEMS.length + 1) * 50}ms`, minHeight: '44px', color: user ? '#2dd4bf' : 'rgba(255,255,255,0.55)' }}
+              role="menuitem"
+            >
+              {user ? <UserRound size={14} /> : <LogIn size={14} />}
+              <span>{user ? 'ACCOUNT' : 'LOGIN'}</span>
+            </a>
           </div>
         )}
       </nav>

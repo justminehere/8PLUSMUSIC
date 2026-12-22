@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {schedule,DAY,remainingLabel} from './levelSchedule.mjs';
+const t=Date.parse('2026-10-06T00:00:00Z');
+const row=(level,at)=>({level,completedAt:new Date(at).toISOString()});
+assert.equal(schedule([],t).unlocked,true);
+assert.equal(schedule([row(1,t)],t+DAY-1).unlocked,false);
+assert.equal(schedule([row(1,t)],t+DAY).unlocked,true);
+assert.equal(schedule([row(1,t),row(2,t+DAY)],t+2*DAY).nextLevel,3);
+const three=[row(1,t),row(2,t+DAY),row(3,t+2*DAY)];
+assert.equal(schedule(three,t+9*DAY-1).unlocked,false);
+assert.equal(schedule(three,t+9*DAY).unlocked,true);
+assert.equal(schedule(three,t+200*DAY).nextLevel,4);
+assert.equal(schedule([...three,row(4,t+200*DAY)],t+207*DAY-1).unlocked,false);
+assert.equal(schedule(Array.from({length:20},(_,i)=>row(i+1,t)),t).finished,true);
+assert.equal(remainingLabel(-100),'0d 0h 0m 0s');
+console.log('9 schedule and boundary checks passed');

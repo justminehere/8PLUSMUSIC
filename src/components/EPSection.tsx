@@ -2,6 +2,10 @@ import { useRef, useEffect, useState } from 'react';
 import { Play, Music } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
+function normalizeTrackTitle(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 function openTrackPopup(url: string) {
   const w = 480;
   const h = 720;
@@ -45,6 +49,7 @@ interface TrackTitleRow {
 export default function EPSection({ title, epId, coverColor, coverAccent, tracks, imageUrl, reverse }: EPSectionProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [links, setLinks] = useState<Record<string, string>>({});
+  const [orderedLinks, setOrderedLinks] = useState<string[]>([]);
   const [titleMap, setTitleMap] = useState<Record<number, string>>({});
 
   useEffect(() => {
@@ -55,8 +60,10 @@ export default function EPSection({ title, epId, coverColor, coverAccent, tracks
       ]).then(([linksRes, titlesRes]) => {
         if (linksRes.data) {
           const map: Record<string, string> = {};
-          (linksRes.data as TrackLink[]).forEach(l => { map[l.track_title] = l.itunes_url; });
+          const urls: string[] = [];
+          (linksRes.data as TrackLink[]).forEach(l => { map[l.track_title] = l.itunes_url; urls.push(l.itunes_url); });
           setLinks(map);
+          setOrderedLinks(urls);
         }
         if (titlesRes.data) {
           const map: Record<number, string> = {};
@@ -133,17 +140,21 @@ export default function EPSection({ title, epId, coverColor, coverAccent, tracks
           </h2>
 
           <div className="space-y-1.5">
-            {tracks.map((track, i) => (
-              <TrackRow
+            {tracks.map((track, i) => {
+              const displayTitle = titleMap[i] ?? track.title;
+              const normalizedTitle = normalizeTrackTitle(displayTitle);
+              const matchedLink = Object.entries(links).find(([savedTitle]) => normalizeTrackTitle(savedTitle) === normalizedTitle)?.[1];
+              const itunesUrl = matchedLink ?? orderedLinks[i];
+              return <TrackRow
                 key={i}
-                track={{ ...track, title: titleMap[i] ?? track.title }}
+                track={{ ...track, title: displayTitle }}
                 index={i}
                 coverColor={coverColor}
                 epCoverUrl={imageUrl}
-                itunesUrl={links[titleMap[i] ?? track.title]}
+                itunesUrl={itunesUrl}
                 onPlay={track.url ? () => openTrackPopup(track.url!) : undefined}
-              />
-            ))}
+              />;
+            })}
           </div>
 
         </div>
@@ -226,7 +237,7 @@ function TrackRow({
 
       {/* Play icon on hover (when playable or linked) */}
       {active && (
-        <Play size={13} className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" style={{ color: coverColor }} />
+        <Play size={13} className="flex-shrink-0 transition-transform group-hover:scale-110" style={{ color: coverColor }} />
       )}
 
       {/* Title */}

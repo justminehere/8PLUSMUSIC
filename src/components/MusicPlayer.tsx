@@ -47,7 +47,7 @@ export default function MusicPlayer() {
   const [error, setError] = useState('');
   const [skippingId, setSkippingId] = useState<string | null>(null);
   const [successId, setSuccessId] = useState<string | null>(null);
-  const [selectedSkip, setSelectedSkip] = useState<Record<string, string>>({});
+  const [selectedSkip, setSelectedSkip] = useState<Record<string, string | undefined>>({});
 
   // Voting state
   const [likes, setLikes] = useState(0);

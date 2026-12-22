@@ -1,0 +1,42 @@
+8PLUSMUSIC — SEPARATE STARTER ANIMAL FILES
+
+Every line is one separate production file. Do not crop the catalog sheets inside Bolt.
+
+bunny_girl_avatar.png
+bunny_girl_character.png
+bunny_girl_profile_pet.png
+bunny_boy_avatar.png
+bunny_boy_character.png
+bunny_boy_profile_pet.png
+dachshund_girl_avatar.png
+dachshund_girl_character.png
+dachshund_girl_profile_pet.png
+dachshund_boy_avatar.png
+dachshund_boy_character.png
+dachshund_boy_profile_pet.png
+
+DATABASE MAPPING
+family_slug | variant_slug | asset_type | filename
+bunny | girl | avatar | bunny_girl_avatar.png
+bunny | girl | character | bunny_girl_character.png
+bunny | girl | profile_pet | bunny_girl_profile_pet.png
+bunny | boy | avatar | bunny_boy_avatar.png
+bunny | boy | character | bunny_boy_character.png
+bunny | boy | profile_pet | bunny_boy_profile_pet.png
+dachshund | girl | avatar | dachshund_girl_avatar.png
+dachshund | girl | character | dachshund_girl_character.png
+dachshund | girl | profile_pet | dachshund_girl_profile_pet.png
+dachshund | boy | avatar | dachshund_boy_avatar.png
+dachshund | boy | character | dachshund_boy_character.png
+dachshund | boy | profile_pet | dachshund_boy_profile_pet.png
+
+FUTURE FAMILIES
+Use the same six-file minimum per family:
+{family}_girl_avatar.png
+{family}_girl_character.png
+{family}_girl_profile_pet.png
+{family}_boy_avatar.png
+{family}_boy_character.png
+{family}_boy_profile_pet.png
+
+Admin may later add rapper, DJ, rocker, dreamy, classic, punk or other variants using the same three asset types.
