@@ -180,8 +180,73 @@ Deno.serve(async (req: Request) => {
         });
       }
 
+      if (action === "listen_start") {
+        const durationSeconds = Number(body.duration_seconds);
+        if (!Number.isFinite(durationSeconds) || durationSeconds < 1 || durationSeconds > 3600) {
+          return new Response(JSON.stringify({ error: "Invalid listening duration" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const { data: upload } = await supabase.from("music_uploads").select("id").eq("id", upload_id).maybeSingle();
+        if (!upload) {
+          return new Response(JSON.stringify({ error: "Song not found" }), {
+            status: 404,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const startedAt = new Date();
+        const eligibleAt = new Date(startedAt.getTime() + Math.ceil(durationSeconds) * 1000);
+        const { error: sessionError } = await supabase.from("chart_listen_sessions").upsert({
+          upload_id,
+          voter_id,
+          started_at: startedAt.toISOString(),
+          required_seconds: Math.ceil(durationSeconds),
+          completed_at: null,
+        }, { onConflict: "upload_id,voter_id" });
+        if (sessionError) {
+          return new Response(JSON.stringify({ error: "Could not start listening session" }), {
+            status: 500,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ started_at: startedAt.toISOString(), eligible_at: eligibleAt.toISOString() }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (action === "listen_complete") {
+        const { data: session } = await supabase.from("chart_listen_sessions").select("id, started_at, required_seconds, completed_at").eq("upload_id", upload_id).eq("voter_id", voter_id).maybeSingle();
+        if (!session) {
+          return new Response(JSON.stringify({ error: "Listening session not found" }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const eligibleAt = new Date(new Date(session.started_at).getTime() + session.required_seconds * 1000);
+        if (new Date() < eligibleAt) {
+          return new Response(JSON.stringify({ error: "Finish listening before voting", remaining_seconds: Math.ceil((eligibleAt.getTime() - Date.now()) / 1000) }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        if (!session.completed_at) {
+          await supabase.from("chart_listen_sessions").update({ completed_at: new Date().toISOString() }).eq("id", session.id);
+        }
+        return new Response(JSON.stringify({ completed: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       // Boost action — insert a chart_boost row (free boost = +1 like)
       if (action === "boost") {
+        const { data: listeningSession } = await supabase.from("chart_listen_sessions").select("completed_at").eq("upload_id", upload_id).eq("voter_id", voter_id).maybeSingle();
+        if (!listeningSession?.completed_at) {
+          return new Response(JSON.stringify({ error: "Finish listening before voting" }), {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
         const tier = body.tier as string;
         if (tier === "free") {
           // Free chart-page vote — insert into chart_boosts (weight 1)
